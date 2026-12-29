@@ -1,0 +1,26 @@
+name: Build installer
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: New folder
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build
+      - name: Build plugin
+        run: cmake --build build --config Release --parallel
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build installer
+        shell: pwsh
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\AshgraveMix.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AshgraveMix-Setup
+          path: New folder/installer/Output/AshgraveMix-Setup.exe
